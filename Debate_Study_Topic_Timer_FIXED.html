@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Topics Slot Machine & Timer</title>
+<style>
+* { box-sizing: border-box; }
+body { background:#121212; color:#fff; font-family:Arial,sans-serif; margin:0; padding:20px; font-size:1.1em; }
+h1 { text-align:center; font-size:2em; color:#b19cd9; }
+h2 { color:#d8b7f1; margin-top:35px; }
+#controls,#timer-controls { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+button { background:#6a0dad; color:#fff; border:0; padding:11px 18px; margin:5px; cursor:pointer; border-radius:8px; font-size:1em; transition:.2s; }
+button:hover:not(:disabled) { background:#9b30ff; transform:scale(1.03); }
+button:disabled { background:#444; color:#aaa; cursor:not-allowed; transform:none; }
+.secondary { background:#333; }
+.danger { background:#8b2635; }
+#slot-container { display:flex; justify-content:center; margin:20px 0; }
+#slot { width:min(700px,95vw); min-height:100px; border:3px solid #b19cd9; border-radius:10px; display:flex; align-items:center; justify-content:center; text-align:center; background:#222; padding:18px; box-shadow:0 0 20px #b19cd9 inset; }
+#slotText { font-family:'Arial Rounded MT Bold','Helvetica Rounded',Arial,sans-serif; color:#d8b7f1; max-width:95%; overflow-wrap:anywhere; font-size:2em; }
+#topic-display { text-align:center; font-size:2em; margin:20px auto; padding:20px; border:2px solid #b19cd9; border-radius:10px; background:#1e1e1e; color:#d8b7f1; min-height:65px; max-width:1000px; }
+#timer { text-align:center; font-size:3em; margin:20px 0; color:#b19cd9; user-select:none; }
+#status { text-align:center; font-size:1.3em; margin:10px 0 25px; color:#b19cd9; }
+#progress { margin-top:20px; overflow-x:auto; }
+table { width:100%; border-collapse:collapse; background:#222; font-size:.95em; min-width:650px; }
+th,td { border:1px solid #444; padding:10px; text-align:left; }
+th { background:#6a0dad; color:#fff; }
+tbody tr:nth-child(even) { background:#1e1e1e; }
+tbody tr:nth-child(odd) { background:#272727; }
+select { background:#181818; color:#fff; border:1px solid #777; border-radius:6px; padding:7px; }
+#saveMessage { text-align:center; color:#9fe3b1; min-height:22px; margin-bottom:10px; }
+#stats { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin:20px 0; }
+.stat { background:#1e1e1e; border:1px solid #444; border-radius:10px; padding:14px 20px; text-align:center; min-width:150px; }
+.stat strong { display:block; color:#d8b7f1; font-size:1.5em; margin-bottom:4px; }
+</style>
+</head>
+<body>
+
+<h1>Study Topics Slot Machine & Timer</h1>
+
+<div id="controls">
+  <button id="startBtn">🎰 Start Study Session</button>
+  <button id="markDoneBtn" disabled>✅ Mark Topic Done</button>
+  <button id="resetTopicTimerBtn" class="secondary" disabled>🔄 Reset Session</button>
+  <button id="saveProgressBtn">💾 Save Progress</button>
+  <button id="resetBtn" class="danger">🗑 Reset All Progress</button>
+</div>
+
+<div id="slot-container"><div id="slot"><span id="slotText">Ready</span></div></div>
+<div id="topic-display">Press "Start Study Session" to begin</div>
+
+<div id="timer-controls">
+  <button id="pauseBtn" disabled>⏸ Pause</button>
+  <button id="resumeBtn" disabled>▶ Resume</button>
+  <button id="skipBtn" disabled>⏭ Skip Phase</button>
+</div>
+
+<div id="timer">00:00</div>
+<div id="status">Ready</div>
+<div id="saveMessage"></div>
+
+<div id="stats">
+  <div class="stat"><strong id="remainingCount">0</strong>Pending</div>
+  <div class="stat"><strong id="completedCount">0</strong>Completed</div>
+  <div class="stat"><strong id="completionPercent">0%</strong>Progress</div>
+</div>
+
+<h2>Progress Dashboard</h2>
+<div id="progress">
+<table>
+<thead><tr><th>Topic</th><th>Category</th><th>Status</th></tr></thead>
+<tbody id="progressTable"></tbody>
+</table>
+</div>
+
+<audio id="alarmSound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
+
+<script>
+const categories = {
+  "Global Issues": [
+    "Climate Change and Environmental Policy",
+    "International Security and Defense",
+    "Human Rights and Refugee Policy",
+    "Global Economic Development",
+    "International Trade Agreements",
+    "Public Health and Pandemic Response",
+  ],
+  "Regional Flashpoints": [
+    "Russia–Ukraine Conflict and NATO",
+    "South China Sea Territorial Disputes",
+    "Middle East Peace Call",
+    "Korean Peninsula Tensions",
+    "India–Pakistan Relations",
+    "Migration and Border Policies",
+  ],
+  "Economics": [
+    "Inflation and Monetary Policy",
+    "Recession Indicators",
+    "Global Supply Chain Disruptions",
+    "Taxation and Fiscal Policy",
+    "Income Inequality and Poverty",
+    "Development Economics Strategies",
+  ],
+  "Business & Markets": [
+    "Antitrust and Market Competition",
+    "Corporate Governance and CSR",
+    "Venture Capital and Startups",
+    "Big Tech and Platform Economy",
+    "Green Technologies and Sustainability",
+    "Global Trade Policies",
+  ],
+  "Science & Technology": [
+    "Artificial Intelligence Ethics",
+    "Gene Editing and CRISPR",
+    "Space Exploration Missions",
+    "Quantum Computing Advances",
+    "Renewable Energy Technologies",
+    "Biotechnology Breakthroughs",
+  ],
+  "Society & Culture": [
+    "Urbanization and Housing",
+    "Aging Populations",
+    "Education and Civic Engagement",
+    "Identity Politics and Polarization",
+    "Immigration Policies",
+    "Family and Demographic Changes",
+  ],
+  "International Organizations": [
+    "International Organizations",
+    "International Monetary Fund (IMF)",
+    "World Bank",
+    "World Trade Organization (WTO)",
+    "International Criminal Court (ICC)",
+    "African Union",
+  ],
+  "Media": [
+    "Citizen Journalism",
+    "Public Broadcasting",
+    "Press Freedom",
+    "Propaganda",
+    "Deepfakes",
+  ],
+  "Art": [
+    "Public Funding for the Arts",
+    "Museum Ethics",
+    "Restitution of Cultural Artifacts",
+    "Cultural Heritage Preservation",
+    "AI Art",
+    "Fair Use",
+    "Artistic Freedom",
+  ],
+  "Culture": [
+    "Cultural Appropriation",
+    "Cultural Exchange",
+    "Soft Power Through Culture",
+    "Indigenous Cultural Preservation",
+    "Language Preservation",
+  ],
+  // New categories & topics:
+  "Governance in Sports": [
+    "FIFA Governance",
+    "International Olympic Committee (IOC)",
+    "Financial Fair Play",
+    "Revenue Sharing",
+    "Salary Caps"
+  ],
+  "Politics & Society In Sports": [
+    "Sportswashing",
+    "Olympic Boycotts",
+    "Athlete Activism",
+    "Sports Diplomacy",
+    "National Identity Through Sports"
+  ],
+  "Markets & Competition": [
+    "Market Failure",
+    "Oligopolies",
+    "Externalities",
+    "Public Goods",
+    "Information Asymmetry",
+    "Shareholder Capitalism",
+    "Stakeholder Capitalism",
+    "Regulatory Capture",
+    "Corporate Lobbying",
+    "Corporate Political Donations"
+  ],
+  "Innovation & Entrepreneurship": [
+    "Creative Destruction",
+    "Unicorn Companies",
+    "Startup Ecosystems",
+    "Open-Source Innovation",
+    "Platform Cooperatives",
+    "Sustainable Business",
+    "Impact Investing"
+  ],
+  "Sustainable Finance": [
+    "Carbon Markets",
+    "Ethical Investing",
+    "Circular Economy"
+  ],
+  "Global Business": [
+    "Nearshoring",
+    "Friend-shoring",
+    "Reshoring",
+    "Economic Statecraft"
+  ],
+};
+
+const allTopics = [];
+const topicCategories = {};
+for (const category in categories) {
+  for (const topic of categories[category]) {
+    if (!allTopics.includes(topic)) {
+      allTopics.push(topic);
+      topicCategories[topic] = category;
+    }
+  }
+}
+
+const STORAGE_KEY = "debateStudyProgressV2";
+
+const slotText = document.getElementById("slotText");
+const startBtn = document.getElementById("startBtn");
+const resetBtn = document.getElementById("resetBtn");
+const markDoneBtn = document.getElementById("markDoneBtn");
+const resetTopicTimerBtn = document.getElementById("resetTopicTimerBtn");
+const saveProgressBtn = document.getElementById("saveProgressBtn");
+const pauseBtn = document.getElementById("pauseBtn");
+const resumeBtn = document.getElementById("resumeBtn");
+const skipBtn = document.getElementById("skipBtn");
+const topicDisplay = document.getElementById("topic-display");
+const timerDisplay = document.getElementById("timer");
+const statusDiv = document.getElementById("status");
+const saveMessage = document.getElementById("saveMessage");
+const progressTable = document.getElementById("progressTable");
+const alarmSound = document.getElementById("alarmSound");
+
+let remainingTopics = [];
+let completedTopics = [];
+let currentTopic = "";
+let currentMode = "research";
+let studyTimer = null;
+let remainingSeconds = 0;
+let paused = false;
+let sessionActive = false;
+let spinning = false;
+
+function saveData(showMessage=false) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    remainingTopics,
+    completedTopics
+  }));
+  if (showMessage) {
+    saveMessage.textContent = "✓ Progress saved!";
+    setTimeout(() => saveMessage.textContent = "", 1800);
+  }
+}
+
+function loadData() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (!saved) {
+    remainingTopics = [...allTopics];
+    completedTopics = [];
+    saveData();
+    return;
+  }
+  try {
+    const data = JSON.parse(saved);
+    const valid = new Set(allTopics);
+    completedTopics = Array.isArray(data.completedTopics)
+      ? data.completedTopics.filter(t => valid.has(t)) : [];
+    remainingTopics = allTopics.filter(t => !completedTopics.includes(t));
+  } catch {
+    remainingTopics = [...allTopics];
+    completedTopics = [];
+    saveData();
+  }
+}
+
+function getStatus(topic) {
+  return completedTopics.includes(topic) ? "Done" : "Pending";
+}
+
+function setTopicStatus(topic, status) {
+  if (status === "Done") {
+    if (!completedTopics.includes(topic)) completedTopics.push(topic);
+    remainingTopics = remainingTopics.filter(t => t !== topic);
+  } else {
+    completedTopics = completedTopics.filter(t => t !== topic);
+    if (!remainingTopics.includes(topic)) remainingTopics.push(topic);
+  }
+  saveData(true);
+  updateProgressBoard();
+}
+
+function updateProgressBoard() {
+  progressTable.innerHTML = "";
+  for (const category in categories) {
+    for (const topic of categories[category]) {
+      const row = document.createElement("tr");
+      const topicCell = document.createElement("td");
+      topicCell.textContent = topic;
+      const categoryCell = document.createElement("td");
+      categoryCell.textContent = category;
+      const statusCell = document.createElement("td");
+      const select = document.createElement("select");
+
+      const pending = document.createElement("option");
+      pending.value = "Pending";
+      pending.textContent = "Pending";
+      const done = document.createElement("option");
+      done.value = "Done";
+      done.textContent = "Done";
+
+      select.append(pending, done);
+      select.value = getStatus(topic);
+      select.addEventListener("change", () => setTopicStatus(topic, select.value));
+
+      statusCell.appendChild(select);
+      row.append(topicCell, categoryCell, statusCell);
+      progressTable.appendChild(row);
+    }
+  }
+  updateStats();
+}
+
+function updateStats() {
+  const total = allTopics.length;
+  const completed = completedTopics.length;
+  document.getElementById("remainingCount").textContent = total - completed;
+  document.getElementById("completedCount").textContent = completed;
+  document.getElementById("completionPercent").textContent =
+    (total ? Math.round(completed / total * 100) : 0) + "%";
+}
+
+function spinSlot() {
+  return new Promise(resolve => {
+    if (!remainingTopics.length) return resolve(null);
+    spinning = true;
+    const totalSpins = 25 + Math.floor(Math.random() * 15);
+    let count = 0;
+
+    const interval = setInterval(() => {
+      const index = Math.floor(Math.random() * remainingTopics.length);
+      slotText.textContent = remainingTopics[index];
+      count++;
+
+      if (count >= totalSpins) {
+        clearInterval(interval);
+        const selected = remainingTopics[
+          Math.floor(Math.random() * remainingTopics.length)
+        ];
+        slotText.textContent = selected;
+        spinning = false;
+        resolve(selected);
+      }
+    }, 70);
+  });
+}
+
+async function startStudySession() {
+  if (sessionActive || spinning) return;
+  if (!remainingTopics.length) {
+    alert("🎉 You have completed every topic!");
+    return;
+  }
+
+  sessionActive = true;
+  currentMode = "research";
+  currentTopic = "";
+
+  startBtn.disabled = true;
+  markDoneBtn.disabled = true;
+  resetTopicTimerBtn.disabled = false;
+  skipBtn.disabled = true;
+
+  topicDisplay.textContent = "Choosing a topic...";
+  statusDiv.textContent = "🎰 Spinning...";
+
+  const selected = await spinSlot();
+  if (!selected || !sessionActive) return;
+
+  currentTopic = selected;
+  topicDisplay.textContent = currentTopic;
+  statusDiv.textContent = "📚 Research Phase — 30 minutes";
+  startTimer(30 * 60);
+}
+
+function startTimer(seconds) {
+  clearInterval(studyTimer);
+  remainingSeconds = Math.max(0, seconds);
+  paused = false;
+  updateTimerDisplay();
+
+  pauseBtn.disabled = false;
+  resumeBtn.disabled = true;
+  skipBtn.disabled = false;
+
+  studyTimer = setInterval(() => {
+    if (paused) return;
+    remainingSeconds--;
+    updateTimerDisplay();
+
+    if (remainingSeconds <= 0) {
+      clearInterval(studyTimer);
+      remainingSeconds = 0;
+      updateTimerDisplay();
+      timerEnded();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(remainingSeconds / 60).toString().padStart(2, "0");
+  const s = (remainingSeconds % 60).toString().padStart(2, "0");
+  timerDisplay.textContent = `${m}:${s}`;
+}
+
+function playAlarm() {
+  alarmSound.currentTime = 0;
+  alarmSound.play().catch(() => {});
+}
+
+function timerEnded() {
+  playAlarm();
+
+  if (currentMode === "research") {
+    currentMode = "speaking";
+    topicDisplay.textContent = currentTopic;
+    statusDiv.textContent = "🎤 Speaking Phase — 3 minutes";
+    startTimer(3 * 60);
+  } else {
+    finishSession();
+  }
+}
+
+function finishSession() {
+  clearInterval(studyTimer);
+  remainingSeconds = 0;
+  updateTimerDisplay();
+  sessionActive = false;
+  paused = false;
+
+  statusDiv.textContent =
+    "🎉 Speaking time finished! Mark the topic as Done when ready.";
+
+  pauseBtn.disabled = true;
+  resumeBtn.disabled = true;
+  skipBtn.disabled = true;
+  markDoneBtn.disabled = false;
+  startBtn.disabled = false;
+}
+
+pauseBtn.addEventListener("click", () => {
+  if (!sessionActive || !remainingSeconds) return;
+  paused = true;
+  pauseBtn.disabled = true;
+  resumeBtn.disabled = false;
+  statusDiv.textContent = currentMode === "research"
+    ? "⏸ Research paused"
+    : "⏸ Speaking paused";
+});
+
+resumeBtn.addEventListener("click", () => {
+  if (!sessionActive || !remainingSeconds) return;
+  paused = false;
+  pauseBtn.disabled = false;
+  resumeBtn.disabled = true;
+  statusDiv.textContent = currentMode === "research"
+    ? "📚 Research Phase — 30 minutes"
+    : "🎤 Speaking Phase — 3 minutes";
+});
+
+skipBtn.addEventListener("click", () => {
+  if (!sessionActive) return;
+  clearInterval(studyTimer);
+  remainingSeconds = 0;
+
+  if (currentMode === "research") {
+    currentMode = "speaking";
+    statusDiv.textContent = "🎤 Speaking Phase — 3 minutes";
+    startTimer(3 * 60);
+  } else {
+    finishSession();
+  }
+});
+
+markDoneBtn.addEventListener("click", () => {
+  if (!currentTopic) return;
+
+  setTopicStatus(currentTopic, "Done");
+  clearInterval(studyTimer);
+
+  currentTopic = "";
+  sessionActive = false;
+  remainingSeconds = 0;
+  paused = false;
+
+  slotText.textContent = "Ready";
+  topicDisplay.textContent =
+    "Topic completed! Press Start Study Session for another topic.";
+  statusDiv.textContent = "✅ Topic saved as Done.";
+
+  updateTimerDisplay();
+  pauseBtn.disabled = true;
+  resumeBtn.disabled = true;
+  skipBtn.disabled = true;
+  markDoneBtn.disabled = true;
+  resetTopicTimerBtn.disabled = true;
+  startBtn.disabled = false;
+});
+
+resetTopicTimerBtn.addEventListener("click", () => {
+  clearInterval(studyTimer);
+
+  currentTopic = "";
+  currentMode = "research";
+  sessionActive = false;
+  paused = false;
+  remainingSeconds = 0;
+
+  slotText.textContent = "Ready";
+  topicDisplay.textContent = "Press 'Start Study Session' to begin";
+  statusDiv.textContent = "Ready";
+
+  updateTimerDisplay();
+  pauseBtn.disabled = true;
+  resumeBtn.disabled = true;
+  skipBtn.disabled = true;
+  markDoneBtn.disabled = true;
+  resetTopicTimerBtn.disabled = true;
+  startBtn.disabled = false;
+});
+
+saveProgressBtn.addEventListener("click", () => saveData(true));
+
+resetBtn.addEventListener("click", () => {
+  if (!confirm("Are you sure you want to reset ALL study progress? This cannot be undone.")) return;
+
+  clearInterval(studyTimer);
+  localStorage.removeItem(STORAGE_KEY);
+
+  remainingTopics = [...allTopics];
+  completedTopics = [];
+  currentTopic = "";
+  currentMode = "research";
+  sessionActive = false;
+  paused = false;
+  remainingSeconds = 0;
+
+  slotText.textContent = "Ready";
+  topicDisplay.textContent = "Press 'Start Study Session' to begin";
+  statusDiv.textContent = "Progress reset.";
+  updateTimerDisplay();
+
+  pauseBtn.disabled = true;
+  resumeBtn.disabled = true;
+  skipBtn.disabled = true;
+  markDoneBtn.disabled = true;
+  resetTopicTimerBtn.disabled = true;
+  startBtn.disabled = false;
+
+  updateProgressBoard();
+});
+
+startBtn.addEventListener("click", startStudySession);
+
+loadData();
+updateProgressBoard();
+updateTimerDisplay();
+</script>
+</body>
+</html>
