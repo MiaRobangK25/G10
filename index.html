@@ -1,11 +1,509 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<li class="active">Dashboard</li>
-<li><a href="G10.html">📚 Grade 10 Schedule</a></li>
+<title>Mia's Dashboard</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        min-height: 100vh;
+        background:
+            radial-gradient(circle at top left, #24133d 0%, transparent 35%),
+            radial-gradient(circle at bottom right, #1c2945 0%, transparent 35%),
+            #0d0d12;
+        color: #f5f3fa;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+    /* =========================
+       LAYOUT
+    ========================= */
+
+    .dashboard {
+        display: flex;
+        min-height: 100vh;
+    }
+
+    /* =========================
+       SIDEBAR
+    ========================= */
+
+    .sidebar {
+        width: 250px;
+        min-height: 100vh;
+        background: rgba(18, 18, 25, 0.95);
+        border-right: 1px solid #30283b;
+        padding: 30px 20px;
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+    }
+
+    .logo {
+        color: #d8b7f1;
+        font-size: 1.6rem;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+
+    .subtitle {
+        color: #888292;
+        font-size: 0.85rem;
+        margin-bottom: 35px;
+    }
+
+    .nav-title {
+        color: #6f687a;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin: 20px 10px 10px;
+    }
+
+    .sidebar ul {
+        list-style: none;
+    }
+
+    .sidebar li {
+        margin: 6px 0;
+    }
+
+    .sidebar a,
+    .sidebar li.active {
+        display: block;
+        padding: 12px 14px;
+        border-radius: 9px;
+        text-decoration: none;
+        color: #aaa4b4;
+        transition: 0.2s ease;
+    }
+
+    .sidebar a:hover {
+        background: #241b30;
+        color: #e5d6f5;
+        transform: translateX(3px);
+    }
+
+    .sidebar li.active {
+        background: #6a0dad;
+        color: white;
+        font-weight: bold;
+    }
+
+    /* =========================
+       MAIN CONTENT
+    ========================= */
+
+    .main {
+        margin-left: 250px;
+        width: calc(100% - 250px);
+        padding: 45px;
+    }
+
+    .welcome {
+        margin-bottom: 35px;
+    }
+
+    .welcome small {
+        color: #8f8898;
+        font-size: 0.95rem;
+    }
+
+    .welcome h1 {
+        margin-top: 8px;
+        font-size: clamp(2rem, 5vw, 3.5rem);
+        color: #f5effc;
+    }
+
+    .welcome p {
+        margin-top: 10px;
+        color: #aaa3b2;
+        max-width: 650px;
+        line-height: 1.6;
+    }
+
+    /* =========================
+       CARDS
+    ========================= */
+
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 18px;
+        margin-bottom: 35px;
+    }
+
+    .card {
+        background: rgba(29, 27, 36, 0.9);
+        border: 1px solid #352d40;
+        border-radius: 16px;
+        padding: 25px;
+        transition: 0.25s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .card::before {
+        content: "";
+        position: absolute;
+        width: 100px;
+        height: 100px;
+        background: #6a0dad;
+        opacity: 0.08;
+        border-radius: 50%;
+        right: -35px;
+        top: -35px;
+    }
+
+    .card:hover {
+        border-color: #73518d;
+        transform: translateY(-4px);
+    }
+
+    .card-icon {
+        font-size: 2rem;
+        margin-bottom: 15px;
+    }
+
+    .card h2 {
+        color: #e6d9f1;
+        font-size: 1.3rem;
+        margin-bottom: 8px;
+    }
+
+    .card p {
+        color: #97909f;
+        line-height: 1.5;
+        font-size: 0.95rem;
+        margin-bottom: 20px;
+    }
+
+    .card-button {
+        display: inline-block;
+        background: #6a0dad;
+        color: white;
+        padding: 10px 15px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: 0.2s;
+    }
+
+    .card-button:hover {
+        background: #9b30ff;
+    }
+
+    /* =========================
+       QUICK LINKS
+    ========================= */
+
+    .section-title {
+        color: #d8b7f1;
+        margin-bottom: 15px;
+        font-size: 1.4rem;
+    }
+
+    .quick-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+        margin-bottom: 35px;
+    }
+
+    .quick-link {
+        text-decoration: none;
+        color: #d5cfdb;
+        background: #19171f;
+        border: 1px solid #302a38;
+        border-radius: 10px;
+        padding: 15px;
+        transition: 0.2s;
+    }
+
+    .quick-link:hover {
+        background: #241c2e;
+        border-color: #6a0dad;
+    }
+
+    .quick-link span {
+        display: block;
+        font-size: 1.4rem;
+        margin-bottom: 7px;
+    }
+
+    /* =========================
+       FOOTER
+    ========================= */
+
+    footer {
+        margin-top: 50px;
+        padding-top: 20px;
+        border-top: 1px solid #2b2730;
+        color: #66616d;
+        font-size: 0.8rem;
+    }
+
+    /* =========================
+       MOBILE
+    ========================= */
+
+    @media (max-width: 800px) {
+
+        .sidebar {
+            width: 100%;
+            min-height: auto;
+            height: auto;
+            position: relative;
+            border-right: none;
+            border-bottom: 1px solid #30283b;
+            padding: 20px;
+        }
+
+        .sidebar .subtitle {
+            margin-bottom: 15px;
+        }
+
+        .sidebar ul {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .sidebar li {
+            margin: 0;
+        }
+
+        .sidebar a,
+        .sidebar li.active {
+            padding: 9px 12px;
+        }
+
+        .nav-title {
+            display: none;
+        }
+
+        .dashboard {
+            display: block;
+        }
+
+        .main {
+            margin-left: 0;
+            width: 100%;
+            padding: 30px 20px;
+        }
+    }
+</style>
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+```
+<!-- =========================
+     SIDEBAR
+========================= -->
+
+<aside class="sidebar">
+
+    <div class="logo">
+        Mia's Hub
+    </div>
+
+    <div class="subtitle">
+        School & Debate Dashboard
+    </div>
+
+    <div class="nav-title">
+        Navigation
+    </div>
+
+    <ul>
+
+        <li class="active">
+            🏠 Dashboard
+        </li>
+
+        <li>
+            <a href="G10.html">
+                📚 Grade 10 Schedule
+            </a>
+        </li>
+
+        <li>
+            <a href="Debate_Study_Topic_Timer_FIXED.html">
+                🎰 Debate Study
+            </a>
+        </li>
+
+    </ul>
+
+</aside>
+
+
+<!-- =========================
+     MAIN DASHBOARD
+========================= -->
+
+<main class="main">
+
+    <section class="welcome">
+
+        <small>
+            WELCOME BACK
+        </small>
+
+        <h1>
+            Hey! 👋
+        </h1>
+
+        <p>
+            Your personal hub for keeping track of school,
+            studying, and debate preparation.
+        </p>
+
+    </section>
+
+
+    <!-- =========================
+         MAIN CARDS
+    ========================= -->
+
+    <section class="cards">
+
+        <div class="card">
+
+            <div class="card-icon">
+                📚
+            </div>
+
+            <h2>
+                Grade 10 Schedule
+            </h2>
+
+            <p>
+                View your Grade 10 schedule and keep track
+                of your classes throughout the school year.
+            </p>
+
+            <a
+                class="card-button"
+                href="G10.html"
+            >
+                Open Schedule →
+            </a>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-icon">
+                🎰
+            </div>
+
+            <h2>
+                Debate Study Trainer
+            </h2>
+
+            <p>
+                Randomly generate debate topics, research
+                them, and practice giving timed speeches.
+            </p>
+
+            <a
+                class="card-button"
+                href="Debate_Study_Topic_Timer_FIXED.html"
+            >
+                Start Training →
+            </a>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-icon">
+                🧠
+            </div>
+
+            <h2>
+                Study Progress
+            </h2>
+
+            <p>
+                Your debate trainer automatically saves your
+                completed topics and progress in your browser.
+            </p>
+
+            <a
+                class="card-button"
+                href="Debate_Study_Topic_Timer_FIXED.html"
+            >
+                View Progress →
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         QUICK LINKS
+    ========================= -->
+
+    <h2 class="section-title">
+        Quick Access
+    </h2>
+
+    <section class="quick-links">
+
+        <a
+            class="quick-link"
+            href="G10.html"
+        >
+            <span>📅</span>
+            Grade 10 Schedule
+        </a>
+
+        <a
+            class="quick-link"
+            href="Debate_Study_Topic_Timer_FIXED.html"
+        >
+            <span>🎲</span>
+            Random Debate Topic
+        </a>
+
+        <a
+            class="quick-link"
+            href="Debate_Study_Topic_Timer_FIXED.html"
+        >
+            <span>⏱️</span>
+            Practice Speech
+        </a>
+
+    </section>
+
+
+    <footer>
+        Personal Study Dashboard · Grade 10 · Debate
+    </footer>
+
+</main>
+```
+
+</div>
 
 </body>
 </html>
